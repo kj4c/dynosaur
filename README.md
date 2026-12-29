@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The dashboard creates `~/Dynosaur/garments/sample-hoodie` if the vault is missing.
+Open [http://localhost:3000](http://localhost:3000). The dashboard creates `~/Dynosaur/garments/sample-hoodie` if the vault is missing. Use **+ New Garment** to add another folder.
+
+The app watches each garment `exports/` folder. Drop a finished transparent PNG there; the previous current image is copied into `history/` and `meta.json` is updated.
 
 ## Checks
 

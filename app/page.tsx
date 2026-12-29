@@ -1,5 +1,7 @@
 import { listGarments, type GarmentSummary } from "@/lib/vault";
 
+import { NewGarmentForm } from "./new-garment-form";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -65,11 +67,14 @@ export default async function DashboardPage() {
         </p>
         <h1 className="text-3xl font-semibold tracking-tight">Garments</h1>
         <p className="max-w-2xl text-sm leading-6 text-stone-600">
-          Local-first folder viewer. Artwork stays in your vault; this dashboard
-          only reads garment folders and their status and tags.
+          Local-first folder viewer. Artwork stays in your vault. Create a
+          garment folder here, then drop transparent PNG exports into its
+          exports folder.
         </p>
         <p className="font-mono text-xs text-stone-500">{vaultRoot}</p>
       </header>
+
+      <NewGarmentForm />
 
       {garments.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-sm text-stone-600">

@@ -6,6 +6,26 @@ export const garmentStatusSchema = z.enum(GARMENT_STATUSES);
 
 export type GarmentStatus = z.infer<typeof garmentStatusSchema>;
 
+const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/);
+const isoDateTimeSchema = z.iso.datetime();
+
+export const currentExportSchema = z.strictObject({
+  filename: z.string().trim().min(1).max(255),
+  sha256: sha256Schema,
+  ingestedAt: isoDateTimeSchema,
+});
+
+export type CurrentExport = z.infer<typeof currentExportSchema>;
+
+export const historyVersionSchema = z.strictObject({
+  filename: z.string().trim().min(1).max(255),
+  sourceFilename: z.string().trim().min(1).max(255),
+  sha256: sha256Schema,
+  archivedAt: isoDateTimeSchema,
+});
+
+export type HistoryVersion = z.infer<typeof historyVersionSchema>;
+
 /**
  * Strict meta.json schema. Unknown keys fail validation.
  * Missing optional fields receive safe defaults so the dashboard can still render.
@@ -19,6 +39,8 @@ export const garmentMetaSchema = z.strictObject({
   print: z.string().trim().max(120).nullable().default(null),
   colorways: z.array(z.string().trim().min(1).max(64)).default([]),
   chatHistory: z.array(z.unknown()).default([]),
+  currentExport: currentExportSchema.nullable().default(null),
+  versions: z.array(historyVersionSchema).default([]),
 });
 
 export type GarmentMeta = z.infer<typeof garmentMetaSchema>;
@@ -31,6 +53,8 @@ export const DEFAULT_GARMENT_META: GarmentMeta = {
   print: null,
   colorways: [],
   chatHistory: [],
+  currentExport: null,
+  versions: [],
 };
 
 export type GarmentMetaParseResult = {

@@ -6,9 +6,10 @@
 - Tailwind CSS
 - Node.js filesystem vault (no cloud database)
 - Zod for `meta.json` validation
+- Chokidar v6 for `exports/` watching
 - Vitest for unit tests
 
-Out of scope until later slices: Chokidar watcher, AI chat, Before/After slider.
+Out of scope until later slices: AI chat, Before/After slider, colorway matrix.
 
 ## Commands
 
@@ -26,16 +27,19 @@ npm run dev
 - Each garment folder contains `raw/`, `exports/`, `history/`, `inspo/`, and `meta.json`
 - Never modify, move, or delete files inside `raw/`
 - If the vault or `sample-hoodie` folder is missing, the vault reader creates `~/Dynosaur/garments/sample-hoodie` with a README and default `meta.json`
+- `createGarment(name)` adds a new slug folder without overwriting existing files
+- The exports watcher archives the previous current PNG into `history/` and updates `meta.json` atomically
 - Keep artwork outside this git repo
 
 ## Verification steps
 
 1. Run `npm run typecheck`, `npm run lint`, and `npm test`.
-2. Confirm unit tests cover `meta.json` validation and missing-vault initialization.
+2. Confirm unit tests cover `meta.json` validation, missing-vault initialization, garment creation, PNG ingest, and corrupt export rejection.
 3. Run `npm run dev` and open the dashboard.
 4. Confirm `~/Dynosaur/garments/sample-hoodie` exists with `raw/`, `exports/`, `history/`, `inspo/`, `README.md`, and `meta.json`.
-5. Confirm the dashboard lists garment folders with status and tags.
-6. Confirm later-slice features (watcher, chat, comparison slider) are still absent.
+5. Confirm the dashboard lists garment folders with status and tags, and that **+ New Garment** creates a new vault folder.
+6. Drop a valid PNG into a garment `exports/` folder and confirm the previous current image is copied into `history/` with `meta.json` updated.
+7. Confirm later-slice features (chat, comparison slider, colorway matrix) are still absent.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

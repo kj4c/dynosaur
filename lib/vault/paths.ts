@@ -27,6 +27,18 @@ export function isSafeGarmentSlug(slug: string): boolean {
   return SLUG_PATTERN.test(slug);
 }
 
+/** Turn a garment name into a vault slug such as `boxy-charcoal-hoodie`. */
+export function slugifyGarmentName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-{2,}/g, "-");
+}
+
 export function garmentDir(vaultRoot: string, slug: string): string {
   if (!isSafeGarmentSlug(slug)) {
     throw new Error(`Unsafe garment slug: ${slug}`);

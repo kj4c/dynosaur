@@ -8,6 +8,7 @@ import {
   createGarment,
   ingestExportPng,
   parseGarmentMetaJson,
+  updateVersionNote,
 } from "@/lib/vault";
 
 import { makePng } from "./png-fixture";
@@ -82,6 +83,7 @@ describe("PNG export ingest", () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.meta.currentExport?.filename).toBe("first.png");
     expect(parsed.meta.versions).toEqual([]);
+    expect(parsed.meta.currentExport?.note).toBe("");
     expect(await fs.readFile(rawFile, "utf8")).toBe("untouched-raw");
     expect(await fs.readFile(exportPath)).toEqual(png);
   });
@@ -135,6 +137,7 @@ describe("PNG export ingest", () => {
     expect(parsed.meta.versions[0]?.filename).toBe(
       "2026-12-28T23-15-00-000Z-first.png",
     );
+    expect(parsed.meta.versions[0]?.note).toBe("");
 
     const leftovers = (await fs.readdir(garment.garmentPath)).filter((name) =>
       name.includes(".tmp"),
@@ -181,5 +184,43 @@ describe("PNG export ingest", () => {
       await fs.readFile(path.join(garment.garmentPath, "meta.json"), "utf8"),
     ).toBe(metaBefore);
     expect(await fs.readdir(garment.historyDir)).toEqual([]);
+  });
+
+  it("carries a current version note into history when a new PNG is ingested", async () => {
+    const garment = await setupGarment();
+    const firstPath = path.join(garment.exportsDir, "first.png");
+    const secondPath = path.join(garment.exportsDir, "second.png");
+    await fs.writeFile(firstPath, makePng(220, 40, 40));
+    const initial = await ingestExportPng({
+      vaultRoot: garment.vaultRoot,
+      slug: garment.slug,
+      filePath: firstPath,
+      now: new Date("2026-12-28T22:00:00.000Z"),
+    });
+    expect(initial.ok).toBe(true);
+
+    const noted = await updateVersionNote({
+      vaultRootOverride: garment.vaultRoot,
+      slug: garment.slug,
+      versionId: "current",
+      note: "widened chest print 15%",
+    });
+    expect(noted.ok).toBe(true);
+
+    await fs.writeFile(secondPath, makePng(40, 80, 200));
+    const replaced = await ingestExportPng({
+      vaultRoot: garment.vaultRoot,
+      slug: garment.slug,
+      filePath: secondPath,
+      now: new Date("2026-12-28T23:15:00.000Z"),
+    });
+    expect(replaced.ok).toBe(true);
+
+    const parsed = parseGarmentMetaJson(
+      await fs.readFile(path.join(garment.garmentPath, "meta.json"), "utf8"),
+    );
+    expect(parsed.ok).toBe(true);
+    expect(parsed.meta.currentExport?.note).toBe("");
+    expect(parsed.meta.versions[0]?.note).toBe("widened chest print 15%");
   });
 });

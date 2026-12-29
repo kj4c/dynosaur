@@ -9,7 +9,7 @@
 - Chokidar v6 for `exports/` watching
 - Vitest for unit tests
 
-Out of scope until later slices: AI chat, Before/After slider, colorway matrix.
+Out of scope until later slices: AI chat, colorway tint matrix.
 
 ## Commands
 
@@ -29,17 +29,24 @@ npm run dev
 - If the vault or `sample-hoodie` folder is missing, the vault reader creates `~/Dynosaur/garments/sample-hoodie` with a README and default `meta.json`
 - `createGarment(name)` adds a new slug folder without overwriting existing files
 - The exports watcher archives the previous current PNG into `history/` and updates `meta.json` atomically
+- Image API routes may serve files only from `inspo/`, `exports/`, and `history/` after filename validation
+- Inspo notes and **Select for AI** persist in `meta.json`
+- Dropped inspo images and export PNGs are written only into `inspo/` or `exports/`
+- Inspo pen markup persists beside the original image in `inspo/.annotations/`
+- Garment status, fabric, print, and per-version notes persist in `meta.json`
+- The detail page lists current plus every archived history version, so older exports can be viewed and compared
 - Keep artwork outside this git repo
 
 ## Verification steps
 
 1. Run `npm run typecheck`, `npm run lint`, and `npm test`.
-2. Confirm unit tests cover `meta.json` validation, missing-vault initialization, garment creation, PNG ingest, and corrupt export rejection.
+2. Confirm unit tests cover `meta.json` validation, missing-vault initialization, garment creation, PNG ingest, image path safety, inspo persistence, garment fields, version notes, the full history timeline, dropped images, and inspo markup.
 3. Run `npm run dev` and open the dashboard.
 4. Confirm `~/Dynosaur/garments/sample-hoodie` exists with `raw/`, `exports/`, `history/`, `inspo/`, `README.md`, and `meta.json`.
-5. Confirm the dashboard lists garment folders with status and tags, and that **+ New Garment** creates a new vault folder.
-6. Drop a valid PNG into a garment `exports/` folder and confirm the previous current image is copied into `history/` with `meta.json` updated.
-7. Confirm later-slice features (chat, comparison slider, colorway matrix) are still absent.
+5. Confirm dashboard cards link to `/garments/[slug]`.
+6. Open a garment with inspo images, confirm they load, toggle **Select for AI**, refresh, and confirm `meta.json` kept the selection. Drop an image onto Inspo, expand one image, use the pen, and open Full screen.
+7. On a garment detail page, change status/fabric/print, add a note on the current version and an older history version, then view and compare a version older than the immediate previous export.
+8. Confirm later-slice features (chat, colorway matrix) are still absent.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -58,3 +65,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Multi-Agent & Parallel Execution Rules
+
+When working in parallel or delegating to subagents:
+- **Never edit the same files concurrently.** Assign disjoint file ownership before starting (e.g., Agent A owns `app/garments/**`, Agent B owns `lib/vault/**` and `tests/**`).
+- **Use Git worktrees for parallel branches** whenever two agents modify code at the same time. Merge one slice at a time and re-run verification after merging.
+- **Delegate heavy or read-only checks to subagents** in `.cursor/agents/` instead of bloating the main context window:
+  - `vault-auditor` (read-only): audits diffs for `raw/` mutations, path-traversal risks, and schema drift.
+  - `verifier` (test runner): runs `typecheck`, `lint`, and `test`, and summarizes failures cleanly.
+- **Hard Boundaries (All Agents):**
+  - Never modify, move, or delete files inside `~/Dynosaur/garments/<slug>/raw/`.
+  - Do not change `meta.json` schema fields without updating `lib/vault/schema.ts` and its unit tests first.
+  - Stop and update `PROGRESS.md` when a slice passes all checks.
+
+if you are reaching context limit tell me and don't continue writing ask me to start a new chat

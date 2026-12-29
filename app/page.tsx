@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { listGarments, type GarmentSummary } from "@/lib/vault";
 
 import { NewGarmentForm } from "./new-garment-form";
@@ -23,36 +25,38 @@ function StatusPill({ status }: { status: GarmentSummary["status"] }) {
 
 function GarmentCard({ garment }: { garment: GarmentSummary }) {
   return (
-    <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight">{garment.name}</h2>
-          <p className="mt-1 font-mono text-xs text-stone-500">{garment.slug}</p>
+    <Link href={`/garments/${garment.slug}`} className="block">
+      <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-stone-400">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">{garment.name}</h2>
+            <p className="mt-1 font-mono text-xs text-stone-500">{garment.slug}</p>
+          </div>
+          <StatusPill status={garment.status} />
         </div>
-        <StatusPill status={garment.status} />
-      </div>
 
-      {garment.tags.length > 0 ? (
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {garment.tags.map((tag) => (
-            <li
-              key={tag}
-              className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-700"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-4 text-sm text-stone-500">No tags yet</p>
-      )}
+        {garment.tags.length > 0 ? (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {garment.tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-700"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-stone-500">No tags yet</p>
+        )}
 
-      {!garment.metaOk ? (
-        <p className="mt-4 text-xs text-amber-800">
-          meta.json used safe defaults: {garment.metaIssues.join("; ")}
-        </p>
-      ) : null}
-    </article>
+        {!garment.metaOk ? (
+          <p className="mt-4 text-xs text-amber-800">
+            meta.json used safe defaults: {garment.metaIssues.join("; ")}
+          </p>
+        ) : null}
+      </article>
+    </Link>
   );
 }
 

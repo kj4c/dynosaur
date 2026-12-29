@@ -51,6 +51,28 @@ describe("meta.json validation", () => {
     expect(result.meta.tags).toEqual([]);
   });
 
+  it("defaults missing version notes so older meta.json files still parse", () => {
+    const result = parseGarmentMeta({
+      currentExport: {
+        filename: "spidey3.png",
+        sha256: "01a8607d794c0401366cf9d8ceefad07f3eb0174409bd014f01b00a11c5c5494",
+        ingestedAt: "2026-12-29T23:04:35.451Z",
+      },
+      versions: [
+        {
+          filename: "old.png",
+          sourceFilename: "old.png",
+          sha256: "3f9af0a82cbd73927c38748c63041e216239cd1043a0d26e44ac8518ddffcb4d",
+          archivedAt: "2026-12-29T23:01:14.583Z",
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.meta.currentExport?.note).toBe("");
+    expect(result.meta.versions[0]?.note).toBe("");
+  });
+
   it("falls back when JSON is invalid", () => {
     const result = parseGarmentMetaJson("{not json");
 

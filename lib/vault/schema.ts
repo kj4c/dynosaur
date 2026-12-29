@@ -13,6 +13,7 @@ export const currentExportSchema = z.strictObject({
   filename: z.string().trim().min(1).max(255),
   sha256: sha256Schema,
   ingestedAt: isoDateTimeSchema,
+  note: z.string().max(500).default(""),
 });
 
 export type CurrentExport = z.infer<typeof currentExportSchema>;
@@ -22,9 +23,18 @@ export const historyVersionSchema = z.strictObject({
   sourceFilename: z.string().trim().min(1).max(255),
   sha256: sha256Schema,
   archivedAt: isoDateTimeSchema,
+  note: z.string().max(500).default(""),
 });
 
 export type HistoryVersion = z.infer<typeof historyVersionSchema>;
+
+export const inspoItemSchema = z.strictObject({
+  filename: z.string().trim().min(1).max(255),
+  note: z.string().max(500).default(""),
+  selectedForAi: z.boolean().default(false),
+});
+
+export type InspoItem = z.infer<typeof inspoItemSchema>;
 
 /**
  * Strict meta.json schema. Unknown keys fail validation.
@@ -41,6 +51,7 @@ export const garmentMetaSchema = z.strictObject({
   chatHistory: z.array(z.unknown()).default([]),
   currentExport: currentExportSchema.nullable().default(null),
   versions: z.array(historyVersionSchema).default([]),
+  inspo: z.array(inspoItemSchema).default([]),
 });
 
 export type GarmentMeta = z.infer<typeof garmentMetaSchema>;
@@ -55,6 +66,7 @@ export const DEFAULT_GARMENT_META: GarmentMeta = {
   chatHistory: [],
   currentExport: null,
   versions: [],
+  inspo: [],
 };
 
 export type GarmentMetaParseResult = {

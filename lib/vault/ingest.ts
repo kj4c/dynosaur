@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { copyFileAtomic, pathExists, writeFileAtomic } from "./fs";
+import { withVaultLock } from "./lock";
 import { garmentDir, garmentSubdir, isSafeGarmentSlug } from "./paths";
 import { isPngFilename, validatePngBuffer } from "./png";
 import {
@@ -21,8 +22,6 @@ export type IngestExportResult =
       archived: string | null;
     }
   | { ok: false; reason: string };
-
-const ingestChains = new Map<string, Promise<unknown>>();
 
 function sha256(buffer: Buffer): string {
   return createHash("sha256").update(buffer).digest("hex");
@@ -210,6 +209,7 @@ async function ingestExportPngUnlocked(options: {
       sourceFilename: current.filename,
       sha256: current.sha256,
       archivedAt: now.toISOString(),
+      note: current.note,
     };
     versions.push(archivedVersion);
     archived = historyFilename;
@@ -222,6 +222,7 @@ async function ingestExportPngUnlocked(options: {
     filename,
     sha256: hash,
     ingestedAt: now.toISOString(),
+    note: "",
   };
 
   await writeMetaAtomic(garmentPath, {
@@ -246,17 +247,5 @@ export async function ingestExportPng(options: {
   now?: Date;
 }): Promise<IngestExportResult> {
   const key = `${options.vaultRoot}::${options.slug}`;
-  const previous = ingestChains.get(key) ?? Promise.resolve();
-  const next = previous
-    .catch(() => undefined)
-    .then(() => ingestExportPngUnlocked(options));
-  ingestChains.set(key, next);
-
-  try {
-    return await next;
-  } finally {
-    if (ingestChains.get(key) === next) {
-      ingestChains.delete(key);
-    }
-  }
+  return withVaultLock(key, () => ingestExportPngUnlocked(options));
 }

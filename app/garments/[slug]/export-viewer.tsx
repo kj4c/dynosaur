@@ -96,35 +96,36 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
             </button>
           ))}
           {history.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setCompare((value) => !value)}
-              className="ml-auto rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700"
-            >
-              {compare ? "Show current only" : "Compare versions"}
-            </button>
+            <div className="ml-auto flex items-center gap-2">
+              {compare ? (
+                <label className="flex items-center text-xs text-stone-600">
+                  <span className="sr-only">Compare current with</span>
+                  <select
+                    value={beforeVersion?.id ?? ""}
+                    onChange={(event) => {
+                      setCompareId(event.target.value);
+                      setSelectedId("current");
+                    }}
+                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs text-stone-700"
+                  >
+                    {history.map((version) => (
+                      <option key={version.id} value={version.id}>
+                        {version.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setCompare((value) => !value)}
+                className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700"
+              >
+                {compare ? "Show current only" : "Compare versions"}
+              </button>
+            </div>
           ) : null}
         </div>
-
-        {compare && history.length > 0 ? (
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-stone-600">Compare current with</span>
-            <select
-              value={beforeVersion?.id ?? ""}
-              onChange={(event) => {
-                setCompareId(event.target.value);
-                setSelectedId("current");
-              }}
-              className="rounded-xl border border-stone-300 bg-white px-3 py-2"
-            >
-              {history.map((version) => (
-                <option key={version.id} value={version.id}>
-                  {version.label} · {version.filename}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
 
         <div
           className="relative overflow-hidden rounded-2xl border border-stone-200"
@@ -158,22 +159,19 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
                 className="absolute inset-y-0 w-0.5 bg-white shadow"
                 style={{ left: `${position}%` }}
               />
+              <label className="absolute inset-x-3 bottom-3 z-10 flex flex-col gap-1 rounded-xl bg-white/90 px-3 py-2 text-xs text-stone-600 shadow">
+                Before / After
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={position}
+                  onChange={(event) => setPosition(Number(event.target.value))}
+                />
+              </label>
             </>
           ) : null}
         </div>
-
-        {compare && beforeSrc ? (
-          <label className="flex flex-col gap-1 text-xs text-stone-600">
-            Before / After
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={position}
-              onChange={(event) => setPosition(Number(event.target.value))}
-            />
-          </label>
-        ) : null}
 
         <p className="font-mono text-xs text-stone-500">
           Viewing {selected.label}: {selected.filename}

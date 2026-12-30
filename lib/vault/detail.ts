@@ -4,6 +4,7 @@ import path from "node:path";
 import { readInspoAnnotations } from "./annotations";
 import type { InspoStroke } from "./annotation-types";
 import { pathExists, writeFileAtomic } from "./fs";
+import { ingestPendingExports } from "./ingest";
 import { withVaultLock } from "./lock";
 import {
   isSafeImageFilename,
@@ -21,6 +22,7 @@ import {
   createDefaultGarmentMeta,
   garmentStatusSchema,
   parseGarmentMetaJson,
+  type ColorwayPreset,
   type GarmentMeta,
   type GarmentStatus,
   type InspoItem,
@@ -58,6 +60,7 @@ export type GarmentDetail = {
   previousExport: string | null;
   versions: GarmentVersionCard[];
   inspo: InspoCard[];
+  colorways: ColorwayPreset[];
 };
 
 async function readMeta(
@@ -137,6 +140,8 @@ export async function getGarmentDetail(
   if (!stat.isDirectory()) {
     return null;
   }
+
+  await ingestPendingExports({ vaultRoot, slug });
 
   const { meta, ok, issues } = await readMeta(garmentPath);
   const exportFiles = await listImageFilenames(vaultRoot, slug, "exports");
@@ -219,6 +224,7 @@ export async function getGarmentDetail(
     previousExport,
     versions,
     inspo: await mergeInspo(vaultRoot, slug, inspoFiles, meta.inspo),
+    colorways: meta.colorways,
   };
 }
 

@@ -22,7 +22,106 @@ describe("meta.json validation", () => {
     expect(result.ok).toBe(true);
     expect(result.meta.status).toBe("draft");
     expect(result.meta.tags).toEqual(["450gsm cotton fleece", "puff print"]);
+    expect(result.meta.colorways).toEqual([
+      {
+        id: "legacy-charcoal",
+        tee: "charcoal",
+        placement: "center",
+        tint: "original",
+        favorite: true,
+        style: "boxy_fit",
+        name: "charcoal",
+        offsetX: 0,
+        offsetY: 0,
+        scale: 100,
+      },
+      {
+        id: "legacy-cream",
+        tee: "cream",
+        placement: "center",
+        tint: "original",
+        favorite: true,
+        style: "boxy_fit",
+        name: "cream",
+        offsetX: 0,
+        offsetY: 0,
+        scale: 100,
+      },
+    ]);
     expect(result.issues).toEqual([]);
+  });
+
+  it("accepts structured colorway presets and fills missing placement defaults", () => {
+    const result = parseGarmentMeta({
+      colorways: [
+        {
+          id: "navy-chest-gold",
+          tee: "navy",
+          tint: "gold",
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.meta.colorways).toEqual([
+      {
+        id: "navy-chest-gold",
+        tee: "navy",
+        placement: "center",
+        tint: "gold",
+        favorite: true,
+        style: "boxy_fit",
+        offsetX: 0,
+        offsetY: 0,
+        scale: 100,
+      },
+    ]);
+  });
+
+  it("defaults missing colorways so older meta.json files still parse", () => {
+    const result = parseGarmentMeta({ status: "idea" });
+
+    expect(result.ok).toBe(true);
+    expect(result.meta.colorways).toEqual([]);
+  });
+
+  it("keeps saved print size and position on structured presets", () => {
+    const result = parseGarmentMeta({
+      colorways: [
+        {
+          id: "navy-chest-gold",
+          tee: "navy",
+          placement: "chest",
+          tint: "gold",
+          offsetX: 6,
+          offsetY: -4,
+          scale: 130,
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.meta.colorways[0]).toMatchObject({
+      offsetX: 6,
+      offsetY: -4,
+      scale: 130,
+    });
+  });
+
+  it("rejects unknown tee colors in structured presets", () => {
+    const result = parseGarmentMeta({
+      colorways: [
+        {
+          id: "olive-center-original",
+          tee: "olive",
+          placement: "center",
+          tint: "original",
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.meta.colorways).toEqual([]);
   });
 
   it("fills safe defaults for an empty object", () => {

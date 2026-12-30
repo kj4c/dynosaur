@@ -249,3 +249,58 @@ export async function ingestExportPng(options: {
   const key = `${options.vaultRoot}::${options.slug}`;
   return withVaultLock(key, () => ingestExportPngUnlocked(options));
 }
+
+/** Ingest PNG files already sitting in `exports/` if the watcher missed them. */
+export async function ingestPendingExports(options: {
+  vaultRoot: string;
+  slug: string;
+}): Promise<void> {
+  if (!isSafeGarmentSlug(options.slug)) {
+    return;
+  }
+
+  const exportsDir = garmentSubdir(options.vaultRoot, options.slug, "exports");
+  let names: string[] = [];
+  try {
+    names = await fs.readdir(exportsDir);
+  } catch {
+    return;
+  }
+
+  const garmentPath = garmentDir(options.vaultRoot, options.slug);
+  const metaResult = await readMetaForIngest(garmentPath);
+  if (!metaResult.ok) {
+    return;
+  }
+  const known = knownHashes(metaResult.meta);
+
+  const pending: Array<{ filePath: string; mtimeMs: number }> = [];
+  for (const name of names) {
+    if (!isPngFilename(name)) {
+      continue;
+    }
+    const filePath = path.join(exportsDir, name);
+    try {
+      const stat = await fs.stat(filePath);
+      if (!stat.isFile()) {
+        continue;
+      }
+      const hash = sha256(await fs.readFile(filePath));
+      if (known.has(hash)) {
+        continue;
+      }
+      pending.push({ filePath, mtimeMs: stat.mtimeMs });
+    } catch {
+      // Skip files that disappeared while listing.
+    }
+  }
+
+  pending.sort((a, b) => a.mtimeMs - b.mtimeMs);
+  for (const item of pending) {
+    await ingestExportPng({
+      vaultRoot: options.vaultRoot,
+      slug: options.slug,
+      filePath: item.filePath,
+    });
+  }
+}

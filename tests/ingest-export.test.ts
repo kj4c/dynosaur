@@ -6,8 +6,10 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   createGarment,
+  getGarmentDetail,
   ingestExportPng,
   parseGarmentMetaJson,
+  updateColorwayPresets,
   updateVersionNote,
 } from "@/lib/vault";
 
@@ -222,5 +224,51 @@ describe("PNG export ingest", () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.meta.currentExport?.note).toBe("");
     expect(parsed.meta.versions[0]?.note).toBe("widened chest print 15%");
+  });
+
+  it("ingests a dropped PNG on garment load even when colorways are saved objects", async () => {
+    const garment = await setupGarment();
+    const firstPath = path.join(garment.exportsDir, "first.png");
+    const secondPath = path.join(garment.exportsDir, "newest.png");
+    const rawFile = path.join(garment.garmentPath, "raw", "source.psd");
+    await fs.writeFile(rawFile, "keep-raw", "utf8");
+    await fs.writeFile(firstPath, makePng(220, 40, 40));
+    const initial = await ingestExportPng({
+      vaultRoot: garment.vaultRoot,
+      slug: garment.slug,
+      filePath: firstPath,
+      now: new Date("2026-12-28T22:00:00.000Z"),
+    });
+    expect(initial.ok).toBe(true);
+
+    const saved = await updateColorwayPresets({
+      vaultRootOverride: garment.vaultRoot,
+      slug: garment.slug,
+      colorways: [
+        {
+          id: "navy-chest-gold",
+          tee: "navy",
+          placement: "chest",
+          tint: "gold",
+          favorite: true,
+          style: "boxy_fit",
+        },
+      ],
+    });
+    expect(saved.ok).toBe(true);
+
+    await fs.writeFile(secondPath, makePng(40, 80, 200));
+    const detail = await getGarmentDetail(garment.slug, garment.vaultRoot);
+    expect(detail?.currentExport).toBe("newest.png");
+    expect(detail?.colorways).toHaveLength(1);
+    expect(await fs.readFile(rawFile, "utf8")).toBe("keep-raw");
+
+    const parsed = parseGarmentMetaJson(
+      await fs.readFile(path.join(garment.garmentPath, "meta.json"), "utf8"),
+    );
+    expect(parsed.ok).toBe(true);
+    expect(parsed.meta.currentExport?.filename).toBe("newest.png");
+    expect(parsed.meta.versions).toHaveLength(1);
+    expect(parsed.meta.versions[0]?.sourceFilename).toBe("first.png");
   });
 });

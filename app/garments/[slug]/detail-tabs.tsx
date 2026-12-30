@@ -5,15 +5,18 @@ import { useState, type ReactNode } from "react";
 
 import { uploadDroppedData } from "./drop-client";
 
+type DetailTab = "viewer" | "inspo" | "colorways";
+
 type DetailTabsProps = {
   slug: string;
   viewer: ReactNode;
   inspo: ReactNode;
+  colorways: ReactNode;
 };
 
-export function DetailTabs({ slug, viewer, inspo }: DetailTabsProps) {
+export function DetailTabs({ slug, viewer, inspo, colorways }: DetailTabsProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"viewer" | "inspo">("viewer");
+  const [tab, setTab] = useState<DetailTab>("viewer");
   const [dragging, setDragging] = useState(false);
   const [dropError, setDropError] = useState<string | null>(null);
 
@@ -70,6 +73,17 @@ export function DetailTabs({ slug, viewer, inspo }: DetailTabsProps) {
         >
           Inspo
         </button>
+        <button
+          type="button"
+          onClick={() => setTab("colorways")}
+          className={`rounded-full px-3 py-1 text-sm font-medium ${
+            tab === "colorways"
+              ? "bg-stone-900 text-white"
+              : "bg-white text-stone-700 ring-1 ring-stone-300"
+          }`}
+        >
+          Colorways
+        </button>
       </div>
       {dragging ? (
         <p className="rounded-2xl border border-dashed border-stone-900 bg-white p-4 text-sm text-stone-700">
@@ -79,7 +93,7 @@ export function DetailTabs({ slug, viewer, inspo }: DetailTabsProps) {
         </p>
       ) : null}
       {dropError ? <p className="text-xs text-amber-800">{dropError}</p> : null}
-      {tab === "viewer" ? viewer : inspo}
+      {tab === "viewer" ? viewer : tab === "inspo" ? inspo : colorways}
     </div>
   );
 }

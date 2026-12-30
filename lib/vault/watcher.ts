@@ -3,7 +3,6 @@ import path from "node:path";
 
 import { watch, type FSWatcher } from "chokidar";
 
-import { ingestExportPng } from "./ingest";
 import {
   garmentDir,
   garmentSubdir,
@@ -62,6 +61,7 @@ async function handleExportEvent(
     return;
   }
 
+  const { ingestExportPng } = await import("./ingest");
   const result = await ingestExportPng({
     vaultRoot,
     slug,

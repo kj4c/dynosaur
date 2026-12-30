@@ -9,23 +9,71 @@ export {
   titleFromSlug,
 } from "./paths";
 export {
+  BLANK_STYLES,
+  COLORWAY_OFFSET_X_MAX,
+  COLORWAY_OFFSET_X_MIN,
+  COLORWAY_OFFSET_Y_MAX,
+  COLORWAY_OFFSET_Y_MIN,
+  COLORWAY_PLACEMENTS,
+  COLORWAY_SCALE_MAX,
+  COLORWAY_SCALE_MIN,
   DEFAULT_GARMENT_META,
   GARMENT_STATUSES,
+  INK_TINTS,
+  MAX_COLORWAY_PRESETS,
+  TEE_COLORS,
+  blankStyleSchema,
+  colorwayPlacementSchema,
+  colorwayPresetId,
+  colorwayPresetSchema,
+  colorwaysSchema,
   createDefaultGarmentMeta,
   currentExportSchema,
   garmentMetaSchema,
   garmentStatusSchema,
   historyVersionSchema,
+  inkTintSchema,
+  legacyColorwayToPreset,
   parseGarmentMeta,
   parseGarmentMetaJson,
+  teeColorSchema,
+  type BlankStyle,
+  type ColorwayPlacement,
+  type ColorwayPreset,
   type CurrentExport,
   type GarmentMeta,
   type GarmentMetaParseResult,
   type GarmentStatus,
   type HistoryVersion,
+  type InkTint,
   type InspoItem,
+  type TeeColor,
   inspoItemSchema,
 } from "./schema";
+export {
+  BLANK_STYLE_COLORS,
+  BLANK_STYLE_LABELS,
+  BLANK_VIEWS,
+  INK_TINT_SWATCHES,
+  PLACEMENT_LABELS,
+  TEE_COLOR_SWATCHES,
+  blankImageUrl,
+  blankViewForPlacement,
+  colorsForBlankStyle,
+  isBlankStyle,
+  isBlankView,
+  type BlankView,
+} from "./colorway-catalog";
+export {
+  readBlankImage,
+  resolveBlankImage,
+  resolveBlanksRoot,
+  type ResolvedBlankImage,
+} from "./blanks";
+export {
+  updateColorwayPresets,
+  type UpdateColorwayPresetsResult,
+} from "./colorways";
 export {
   ensureVaultInitialized,
   listGarments,
@@ -37,7 +85,11 @@ export {
   type CreateGarmentErrorCode,
   type CreateGarmentResult,
 } from "./create";
-export { ingestExportPng, type IngestExportResult } from "./ingest";
+export {
+  ingestExportPng,
+  ingestPendingExports,
+  type IngestExportResult,
+} from "./ingest";
 export { isPngFilename, validatePngBuffer, type PngValidationResult } from "./png";
 export {
   EXPORT_WATCHER_OPTIONS,

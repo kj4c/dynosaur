@@ -44,7 +44,7 @@ Keep design sources on disk and outside the app repo:
 - \`exports/\` — drop transparent PNG exports here.
 - \`history/\` — archived previous versions.
 - \`inspo/\` — reference screenshots and links.
-- \`meta.json\` — status, tags, fabric/print notes, and later chat history.
+- \`meta.json\` — status, tags, fabric/print notes, colorway presets, and later chat history.
 `;
 
 async function pathExists(target: string): Promise<boolean> {

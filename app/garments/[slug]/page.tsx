@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { getGarmentDetail } from "@/lib/vault";
 
+import { ColorwayMatrix } from "./colorway-matrix";
 import { DetailTabs } from "./detail-tabs";
 import { ExportViewer } from "./export-viewer";
 import { GarmentFields } from "./garment-fields";
@@ -82,6 +83,14 @@ export default async function GarmentDetailPage({
         slug={garment.slug}
         viewer={<ExportViewer slug={garment.slug} versions={garment.versions} />}
         inspo={<InspoGallery slug={garment.slug} items={garment.inspo} />}
+        colorways={
+          <ColorwayMatrix
+            slug={garment.slug}
+            currentExport={garment.currentExport}
+            presets={garment.colorways}
+            disabled={!garment.metaOk}
+          />
+        }
       />
     </main>
   );

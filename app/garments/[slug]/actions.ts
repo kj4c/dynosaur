@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  updateColorwayPresets,
   updateGarmentFields,
   updateInspoItem,
   updateVersionNote,
@@ -55,6 +56,22 @@ export async function updateVersionNoteAction(
     slug,
     versionId,
     note,
+  });
+
+  if (result.ok) {
+    revalidatePath(`/garments/${slug}`);
+  }
+
+  return result;
+}
+
+export async function updateColorwayPresetsAction(
+  slug: string,
+  colorways: unknown,
+) {
+  const result = await updateColorwayPresets({
+    slug,
+    colorways,
   });
 
   if (result.ok) {

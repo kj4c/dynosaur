@@ -9,7 +9,7 @@
 - Chokidar v6 for `exports/` watching
 - Vitest for unit tests
 
-Out of scope until later slices: AI chat, colorway tint matrix.
+Out of scope until later slices: AI chat.
 
 ## Commands
 
@@ -35,18 +35,21 @@ npm run dev
 - Inspo pen markup persists beside the original image in `inspo/.annotations/`
 - Garment status, fabric, print, and per-version notes persist in `meta.json`
 - The detail page lists current plus every archived history version, so older exports can be viewed and compared
+- Colorway presets/favorites persist in `meta.json`, including print size and position. Older `colorways` string arrays still parse.
+- The Colorways tab previews the latest `exports/` PNG on blank photos from `~/Developer/dynosaur_blanks` (override with `DYNOSAUR_BLANKS_ROOT`). It never writes into `raw/` or the blanks folder.
 - Keep artwork outside this git repo
 
 ## Verification steps
 
 1. Run `npm run typecheck`, `npm run lint`, and `npm test`.
-2. Confirm unit tests cover `meta.json` validation, missing-vault initialization, garment creation, PNG ingest, image path safety, inspo persistence, garment fields, version notes, the full history timeline, dropped images, and inspo markup.
+2. Confirm unit tests cover `meta.json` validation, missing-vault initialization, garment creation, PNG ingest, image path safety, inspo persistence, garment fields, version notes, the full history timeline, dropped images, inspo markup, colorway preset persistence, and blank mockup path safety.
 3. Run `npm run dev` and open the dashboard.
 4. Confirm `~/Dynosaur/garments/sample-hoodie` exists with `raw/`, `exports/`, `history/`, `inspo/`, `README.md`, and `meta.json`.
 5. Confirm dashboard cards link to `/garments/[slug]`.
 6. Open a garment with inspo images, confirm they load, toggle **Select for AI**, refresh, and confirm `meta.json` kept the selection. Drop an image onto Inspo, expand one image, use the pen, and open Full screen.
 7. On a garment detail page, change status/fabric/print, add a note on the current version and an older history version, then view and compare a version older than the immediate previous export.
-8. Confirm later-slice features (chat, colorway matrix) are still absent.
+8. Open the Colorways tab, switch blank style, placement, and ink tint, resize and move the print, open a mockup full screen, save a favorite, refresh, and confirm `meta.json` kept the preset, size, and position. Confirm a garment with no export shows the empty Colorways state. The preview should use the real front/back blank photos.
+9. Confirm later-slice features (chat) are still absent.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

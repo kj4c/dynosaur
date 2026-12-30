@@ -69,13 +69,15 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
     );
   }
 
-  const afterVersion = current ?? selected;
-  const beforeVersion = compareVersion;
+  const comparePartner =
+    selected.kind === "history" ? current : compareVersion;
   const viewingSrc = imageUrl(slug, selected.folder, selected.filename);
-  const afterSrc = imageUrl(slug, afterVersion.folder, afterVersion.filename);
-  const beforeSrc = beforeVersion
-    ? imageUrl(slug, beforeVersion.folder, beforeVersion.filename)
+  const partnerSrc = comparePartner
+    ? imageUrl(slug, comparePartner.folder, comparePartner.filename)
     : null;
+  const showCompare = Boolean(
+    compare && partnerSrc && comparePartner && comparePartner.id !== selected.id,
+  );
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -101,10 +103,17 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
                 <label className="flex items-center text-xs text-stone-600">
                   <span className="sr-only">Compare current with</span>
                   <select
-                    value={beforeVersion?.id ?? ""}
+                    value={
+                      selected.kind === "history"
+                        ? selected.id
+                        : (compareVersion?.id ?? "")
+                    }
                     onChange={(event) => {
-                      setCompareId(event.target.value);
-                      setSelectedId("current");
+                      const nextId = event.target.value;
+                      setCompareId(nextId);
+                      if (selected.kind === "history") {
+                        setSelectedId(nextId);
+                      }
                     }}
                     className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs text-stone-700"
                   >
@@ -133,15 +142,11 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={compare && beforeSrc ? afterSrc : viewingSrc}
-            alt={
-              compare && beforeSrc
-                ? `Current export ${afterVersion.filename}`
-                : `${selected.label} ${selected.filename}`
-            }
+            src={viewingSrc}
+            alt={`${selected.label} ${selected.filename}`}
             className="mx-auto max-h-[32rem] w-full object-contain"
           />
-          {compare && beforeSrc ? (
+          {showCompare && partnerSrc ? (
             <>
               <div
                 className="absolute inset-0 overflow-hidden"
@@ -149,8 +154,8 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={beforeSrc}
-                  alt={`${beforeVersion?.label ?? "Previous"} ${beforeVersion?.filename ?? ""}`}
+                  src={partnerSrc}
+                  alt={`${comparePartner?.label ?? "Previous"} ${comparePartner?.filename ?? ""}`}
                   className="h-full max-h-[32rem] w-full object-contain"
                   style={{ width: "100%" }}
                 />
@@ -175,8 +180,8 @@ export function ExportViewer({ slug, versions }: ExportViewerProps) {
 
         <p className="font-mono text-xs text-stone-500">
           Viewing {selected.label}: {selected.filename}
-          {compare && beforeVersion
-            ? ` · comparing with ${beforeVersion.filename}`
+          {showCompare && comparePartner
+            ? ` · comparing with ${comparePartner.filename}`
             : ""}
         </p>
       </div>

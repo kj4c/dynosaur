@@ -120,7 +120,7 @@ export function InspoMarkup({
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 h-full w-full touch-none ${
-          drawing ? "cursor-crosshair" : "cursor-zoom-in"
+          drawing ? "cursor-crosshair" : "cursor-pointer"
         }`}
         onClick={() => {
           if (!drawing) {
